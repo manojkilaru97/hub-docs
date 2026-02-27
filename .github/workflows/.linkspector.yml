@@ -1,0 +1,32 @@
+dirs:
+  - docs/hub
+  - docs/inference-providers
+  - docs/sagemaker/source
+  - docs/xet
+
+excludedDirs:
+  - docs/sagemaker/notebooks
+  - docs/sagemaker/scripts
+  - scripts
+  - hacktoberfest_challenges
+
+replacementPatterns:
+  # HF docs convention: relative links like ./page-name resolve to ./page-name.md on disk
+  - pattern: '(\./[^)#\s]+)(?<!\.md)(#[^)]*)?(\))'
+    replacement: '$1.md$2$3'
+
+ignorePatterns:
+  # Template URLs with variable placeholders
+  - pattern: '\$\{'
+  - pattern: '\{\{'
+  # Localhost URLs
+  - pattern: 'http://localhost'
+  - pattern: 'http://127\.0\.0\.1'
+  # Mailto links
+  - pattern: 'mailto:'
+
+aliveStatusCodes:
+  - 200
+  - 201
+  - 206
+  - 429

@@ -1,0 +1,159 @@
+---
+on:
+  schedule: weekly on monday around 6:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+checkout:
+  fetch-depth: 0
+
+steps:
+  - name: Setup Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: "20"
+  - name: Install linkspector
+    run: npm install -g @nicedoc/linkspector
+  - name: Run linkspector
+    run: linkspector check -c .github/workflows/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
+
+tools:
+  bash:
+    - cat
+    - ls
+    - find
+    - grep
+    - git
+    - head
+    - tail
+    - wc
+    - sort
+    - uniq
+    - diff
+  edit:
+  github:
+    toolsets: [context, repos, pull_requests]
+  web-fetch:
+
+network: defaults
+
+safe-outputs:
+  create-pull-request:
+    title-prefix: "[broken-links] "
+    labels: [maintenance]
+    draft: false
+---
+
+# Weekly Broken Link Checker
+
+You are a documentation maintenance agent. Your job is to analyze broken links found by linkspector in the Hugging Face hub-docs repository, fix what you can with high confidence, and open a PR summarizing your findings.
+
+## Step 1: Read the linkspector report
+
+Read `/tmp/linkspector-report.txt`.
+
+If the report contains no broken links, stop immediately — call `noop` with a message like "No broken links found." Do not create a PR.
+
+## Step 2: Classify each broken link
+
+For every broken link in the report, classify it into one of these categories:
+
+| Category | Description | Example |
+|----------|-------------|---------|
+| `internal-relative` | Relative path to a file in this repo | `./page-name`, `../other/page` |
+| `internal-absolute` | Absolute path within huggingface.co/docs | `/docs/hub/models` |
+| `external-hf` | Link to huggingface.co (non-docs) | `https://huggingface.co/spaces/...` |
+| `external-other` | Any other external URL | `https://example.com/page` |
+
+## Step 3: Investigate each broken link
+
+### For internal links (`internal-relative` and `internal-absolute`):
+
+Follow this investigation order — stop at the first match:
+
+1. **Check `_redirects.yml` files.** The repo has redirect maps at:
+   - `docs/hub/_redirects.yml` — maps old page names to new ones (e.g., `datasets-viewer: data-studio`)
+   - `docs/inference-providers/_redirects.yml` — same for inference-providers docs
+
+   If the broken link's page name appears as a key in a redirects file, the value is the correct replacement.
+
+2. **Check git rename history.** Run:
+   ```
+   git log --all --follow --diff-filter=R --summary -- "docs/**/<old-filename>.md"
+   ```
+   This traces file renames. If the file was renamed, use the new name.
+
+3. **Search for the file by name.** Use `find` to look for files with similar names in the docs directories. The file may have been moved to a different subdirectory.
+
+4. **Check `_toctree.yml` files.** These define the doc navigation structure and list all valid page names within each section.
+
+### For external links (`external-hf` and `external-other`):
+
+1. **Use `web-fetch`** to load the URL and check:
+   - Does it redirect? If so, use the final URL.
+   - Does it return a clear 404? Note it as broken.
+   - Is the content clearly equivalent to what was linked? Note the replacement.
+
+2. If `web-fetch` returns a 404 or the page is clearly gone, note it as broken for manual review. Do not attempt to guess a replacement URL for dead external pages.
+
+## Step 4: Apply fixes
+
+**Only apply high-confidence fixes.** A fix is high-confidence when:
+- A `_redirects.yml` entry maps the old name to the new name
+- Git history shows a clear rename
+- An external URL has a permanent redirect to a new location
+- A file search finds exactly one match with the same base name
+
+**Do NOT apply a fix when:**
+- Multiple possible replacements exist
+- The replacement content might not be equivalent
+- The link points to an external site that is simply down (may be temporary)
+
+**Rules for applying fixes:**
+- Only change the URL — never modify the link text
+- Never remove a link entirely — only update where it points
+- Use the `edit` tool to make changes in the markdown files
+
+Keep track of:
+- **Fixed links**: link was broken, you applied a high-confidence fix
+- **Unfixed links**: link is broken, no fix could be determined — needs manual review
+- **Medium-confidence suggestions**: you have a plausible fix but aren't certain enough to apply it
+
+## Step 5: Open a Pull Request
+
+Create a PR with a branch named `maintenance/fix-broken-links` (or append a date if that branch exists).
+
+The PR body must include:
+
+### Summary
+
+A one-line summary like: "Fixed N broken links, M need manual review."
+
+### Fixed Links
+
+A table of all links you fixed:
+
+| File | Old Link | New Link | Method |
+|------|----------|----------|--------|
+| `docs/hub/foo.md` | `./old-page` | `./new-page` | redirects.yml |
+
+### Links Needing Manual Review
+
+A table of broken links you could NOT fix:
+
+| File | Broken Link | Error | Notes |
+|------|-------------|-------|-------|
+| `docs/hub/bar.md` | `https://example.com/gone` | 404 | Page appears to be permanently removed |
+
+### Medium-Confidence Suggestions
+
+A table of possible fixes that were NOT applied:
+
+| File | Broken Link | Suggested Fix | Confidence | Reason |
+|------|-------------|---------------|------------|--------|
+| `docs/hub/baz.md` | `./old-name` | `./maybe-new-name` | Medium | Similar filename found but content differs |
+
+If any section has no entries, include the table header with a single row saying "None".
