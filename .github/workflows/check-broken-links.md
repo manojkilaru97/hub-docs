@@ -16,7 +16,7 @@ steps:
     with:
       node-version: "20"
   - name: Install linkspector
-    run: npm install -g @nicedoc/linkspector
+    run: npm install -g @umbrelladocs/linkspector
   - name: Run linkspector
     run: linkspector check -c .github/workflows/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
 

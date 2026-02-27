@@ -22,7 +22,7 @@
 # For more information: https://github.github.com/gh-aw/introduction/overview/
 #
 #
-# gh-aw-metadata: {"schema_version":"v1","frontmatter_hash":"b94996af59e90517bf018eae9fd6a73a9ffea5e97ed24246a756a068df7dc167","compiler_version":"v0.50.5"}
+# gh-aw-metadata: {"schema_version":"v1","frontmatter_hash":"a9d9f43da141c0e8c5bd214a5a313608a68ab7b54ba89183fcb696a72750d2d2","compiler_version":"v0.50.5"}
 
 name: "Weekly Broken Link Checker"
 "on":
@@ -250,7 +250,7 @@ jobs:
         with:
           node-version: "20"
       - name: Install linkspector
-        run: npm install -g @nicedoc/linkspector
+        run: npm install -g @umbrelladocs/linkspector
       - name: Run linkspector
         run: linkspector check -c .github/workflows/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
 
