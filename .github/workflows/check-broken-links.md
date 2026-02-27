@@ -15,6 +15,8 @@ steps:
     uses: actions/setup-node@v4
     with:
       node-version: "20"
+  - name: Allow Chromium sandbox (needed for Puppeteer on ubuntu-latest)
+    run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
   - name: Install linkspector
     run: npm install -g @umbrelladocs/linkspector
   - name: Run linkspector

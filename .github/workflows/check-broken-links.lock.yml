@@ -22,7 +22,7 @@
 # For more information: https://github.github.com/gh-aw/introduction/overview/
 #
 #
-# gh-aw-metadata: {"schema_version":"v1","frontmatter_hash":"a9d9f43da141c0e8c5bd214a5a313608a68ab7b54ba89183fcb696a72750d2d2","compiler_version":"v0.50.5"}
+# gh-aw-metadata: {"schema_version":"v1","frontmatter_hash":"cd8c4b8ddc14ddfb3e817330f9fbc46d89ca4e3fd8d9d0aa6d4c7b2eb9ece620","compiler_version":"v0.50.5"}
 
 name: "Weekly Broken Link Checker"
 "on":
@@ -249,6 +249,8 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
+      - name: Allow Chromium sandbox (needed for Puppeteer on ubuntu-latest)
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
       - name: Install linkspector
         run: npm install -g @umbrelladocs/linkspector
       - name: Run linkspector
