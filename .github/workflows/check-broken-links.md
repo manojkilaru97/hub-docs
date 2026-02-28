@@ -81,6 +81,8 @@ Before classifying links, filter out links that are NOT actually broken:
 - **Links covered by `_redirects.yml`**: Check `docs/hub/_redirects.yml` and `docs/inference-providers/_redirects.yml`. If a broken link's page name (e.g., `hf-mcp-server` from `./hf-mcp-server`) appears as a key in a redirects file, it is NOT broken — the redirect handles it at serve time. Skip these entirely.
 - **Rate-limited links (HTTP 429)**: These are not broken, just throttled. Skip them.
 
+Do NOT filter out HTTP 401 or 403 responses — these indicate genuinely broken or inaccessible links that should be reported for manual review.
+
 ## Step 3: Classify each remaining broken link
 
 For every remaining broken link in the report, classify it into one of these categories:
