@@ -30,9 +30,11 @@ steps:
 tools:
   bash:
     - cat
+    - cp
     - ls
     - find
     - grep
+    - sed
     - git
     - head
     - tail
@@ -40,6 +42,8 @@ tools:
     - sort
     - uniq
     - diff
+    - python3
+    - node
   edit:
   github:
     toolsets: [context, repos, pull_requests]
