@@ -21,6 +21,11 @@ steps:
     run: npm install -g @umbrelladocs/linkspector
   - name: Run linkspector
     run: linkspector check -c .github/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
+  - name: Upload linkspector report
+    uses: actions/upload-artifact@v4
+    with:
+      name: linkspector-report
+      path: /tmp/linkspector-report.txt
 
 tools:
   bash:
