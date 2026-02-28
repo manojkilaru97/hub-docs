@@ -16,7 +16,8 @@ replacementPatterns:
   - pattern: '^(\./[^#\s]+)(#.*)?$'
     replacement: '$1.md$2'
   # Rule 2: bare relative links (page-name) → ./page-name.md
-  - pattern: '^([^/.#][^#\s]*)(#.*)?$'
+  # Must not contain :// (which would indicate an absolute URL)
+  - pattern: '^([^/.#:][^#\s:]*)(#.*)?$'
     replacement: './$1.md$2'
   # Rule 3: fix double extension from links that already had .md
   - pattern: '\.md\.md'
