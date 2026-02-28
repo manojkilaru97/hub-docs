@@ -42,8 +42,6 @@ tools:
     - sort
     - uniq
     - diff
-    - python3
-    - node
   edit:
   github:
     toolsets: [context, repos, pull_requests]
