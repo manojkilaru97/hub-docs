@@ -12,8 +12,15 @@ excludedDirs:
 
 replacementPatterns:
   # HF docs convention: relative links like ./page-name resolve to ./page-name.md on disk
-  - pattern: '(\./[^)#\s]+)(?<!\.md)(#[^)]*)?(\))'
-    replacement: '$1.md$2$3'
+  # Rule 1: ./page-name → ./page-name.md
+  - pattern: '^(\./[^#\s]+)(#.*)?$'
+    replacement: '$1.md$2'
+  # Rule 2: bare relative links (page-name) → ./page-name.md
+  - pattern: '^([^/.#][^#\s]*)(#.*)?$'
+    replacement: './$1.md$2'
+  # Rule 3: fix double extension from links that already had .md
+  - pattern: '\.md\.md'
+    replacement: '.md'
 
 ignorePatterns:
   # Template URLs with variable placeholders
