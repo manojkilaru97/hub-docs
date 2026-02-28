@@ -20,7 +20,7 @@ steps:
   - name: Install linkspector
     run: npm install -g @umbrelladocs/linkspector
   - name: Run linkspector
-    run: linkspector check -c .github/workflows/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
+    run: linkspector check -c .github/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
 
 tools:
   bash:

@@ -22,7 +22,7 @@
 # For more information: https://github.github.com/gh-aw/introduction/overview/
 #
 #
-# gh-aw-metadata: {"schema_version":"v1","frontmatter_hash":"cd8c4b8ddc14ddfb3e817330f9fbc46d89ca4e3fd8d9d0aa6d4c7b2eb9ece620","compiler_version":"v0.50.5"}
+# gh-aw-metadata: {"schema_version":"v1","frontmatter_hash":"1bee8e8dcd31f0be8fad47e098c18de37598e670da1326cf5673f8acaba1ca6c","compiler_version":"v0.50.5"}
 
 name: "Weekly Broken Link Checker"
 "on":
@@ -254,7 +254,7 @@ jobs:
       - name: Install linkspector
         run: npm install -g @umbrelladocs/linkspector
       - name: Run linkspector
-        run: linkspector check -c .github/workflows/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
+        run: linkspector check -c .github/.linkspector.yml > /tmp/linkspector-report.txt 2>&1 || true
 
       - name: Configure Git credentials
         env:
