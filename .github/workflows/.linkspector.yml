@@ -25,6 +25,12 @@ ignorePatterns:
   # Mailto links
   - pattern: 'mailto:'
 
+httpHeaders:
+  - url:
+      - https://huggingface.co
+    headers:
+      User-Agent: "Mozilla/5.0 (compatible; linkspector; is_ci/true)"
+
 aliveStatusCodes:
   - 200
   - 201
