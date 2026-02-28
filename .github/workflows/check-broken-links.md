@@ -49,7 +49,15 @@ tools:
     toolsets: [context, repos, pull_requests]
   web-fetch:
 
-network: defaults
+network:
+  allowed:
+    - defaults
+    - node
+    - "huggingface.co"
+    - "github.com"
+    - "gradio.app"
+    - "youtu.be"
+    - "youtube.com"
 
 safe-outputs:
   create-pull-request:
@@ -104,12 +112,16 @@ Follow this investigation order — stop at the first match:
 
 ### For external links (`external-hf` and `external-other`):
 
-1. **Use `web-fetch`** to load the URL and check:
+1. **Check the URL for obvious typos** (e.g., `hhttps://`, `www.youtu.be` instead of `youtu.be`, double slashes in paths). These are high-confidence fixes.
+
+2. **Use `web-fetch`** to load the URL and check:
    - Does it redirect? If so, use the final URL.
    - Does it return a clear 404? Note it as broken.
    - Is the content clearly equivalent to what was linked? Note the replacement.
 
-2. If `web-fetch` returns a 404 or the page is clearly gone, note it as broken for manual review. Do not attempt to guess a replacement URL for dead external pages.
+   Note: `web-fetch` may fail for domains not in the network allowlist. If a fetch fails due to network restrictions (not a 404), list the link for manual review — do not spend turns retrying.
+
+3. If `web-fetch` returns a 404 or the page is clearly gone, note it as broken for manual review. Do not attempt to guess a replacement URL for dead external pages.
 
 ## Step 5: Apply fixes
 
