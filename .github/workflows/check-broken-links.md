@@ -42,6 +42,7 @@ tools:
     - sort
     - uniq
     - diff
+    - curl
   edit:
   github:
     toolsets: [context, repos, pull_requests]
