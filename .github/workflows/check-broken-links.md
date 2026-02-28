@@ -64,9 +64,16 @@ Read `/tmp/linkspector-report.txt`.
 
 If the report contains no broken links, stop immediately — call `noop` with a message like "No broken links found." Do not create a PR.
 
-## Step 2: Classify each broken link
+## Step 2: Filter false positives
 
-For every broken link in the report, classify it into one of these categories:
+Before classifying links, filter out links that are NOT actually broken:
+
+- **Links covered by `_redirects.yml`**: Check `docs/hub/_redirects.yml` and `docs/inference-providers/_redirects.yml`. If a broken link's page name (e.g., `hf-mcp-server` from `./hf-mcp-server`) appears as a key in a redirects file, it is NOT broken — the redirect handles it at serve time. Skip these entirely.
+- **Rate-limited links (HTTP 429)**: These are not broken, just throttled. Skip them.
+
+## Step 3: Classify each remaining broken link
+
+For every remaining broken link in the report, classify it into one of these categories:
 
 | Category | Description | Example |
 |----------|-------------|---------|
@@ -75,27 +82,21 @@ For every broken link in the report, classify it into one of these categories:
 | `external-hf` | Link to huggingface.co (non-docs) | `https://huggingface.co/spaces/...` |
 | `external-other` | Any other external URL | `https://example.com/page` |
 
-## Step 3: Investigate each broken link
+## Step 4: Investigate each broken link
 
 ### For internal links (`internal-relative` and `internal-absolute`):
 
 Follow this investigation order — stop at the first match:
 
-1. **Check `_redirects.yml` files.** The repo has redirect maps at:
-   - `docs/hub/_redirects.yml` — maps old page names to new ones (e.g., `datasets-viewer: data-studio`)
-   - `docs/inference-providers/_redirects.yml` — same for inference-providers docs
-
-   If the broken link's page name appears as a key in a redirects file, the value is the correct replacement.
-
-2. **Check git rename history.** Run:
+1. **Check git rename history.** Run:
    ```
    git log --all --follow --diff-filter=R --summary -- "docs/**/<old-filename>.md"
    ```
    This traces file renames. If the file was renamed, use the new name.
 
-3. **Search for the file by name.** Use `find` to look for files with similar names in the docs directories. The file may have been moved to a different subdirectory.
+2. **Search for the file by name.** Use `find` to look for files with similar names in the docs directories. The file may have been moved to a different subdirectory.
 
-4. **Check `_toctree.yml` files.** These define the doc navigation structure and list all valid page names within each section.
+3. **Check `_toctree.yml` files.** These define the doc navigation structure and list all valid page names within each section.
 
 ### For external links (`external-hf` and `external-other`):
 
@@ -106,10 +107,9 @@ Follow this investigation order — stop at the first match:
 
 2. If `web-fetch` returns a 404 or the page is clearly gone, note it as broken for manual review. Do not attempt to guess a replacement URL for dead external pages.
 
-## Step 4: Apply fixes
+## Step 5: Apply fixes
 
 **Only apply high-confidence fixes.** A fix is high-confidence when:
-- A `_redirects.yml` entry maps the old name to the new name
 - Git history shows a clear rename
 - An external URL has a permanent redirect to a new location
 - A file search finds exactly one match with the same base name
@@ -129,7 +129,7 @@ Keep track of:
 - **Unfixed links**: link is broken, no fix could be determined — needs manual review
 - **Medium-confidence suggestions**: you have a plausible fix but aren't certain enough to apply it
 
-## Step 5: Open a Pull Request
+## Step 6: Open a Pull Request
 
 Create a PR with a branch named `maintenance/fix-broken-links` (or append a date if that branch exists).
 
